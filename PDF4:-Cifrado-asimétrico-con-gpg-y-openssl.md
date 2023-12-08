@@ -117,6 +117,19 @@ Ahora cifraremos otro archivo pero con una clave distinta a cualquiera que tenga
 
 ### 5. Para terminar, indica los comandos necesarios para borrar las claves públicas y privadas que posees.
 
+Para eliminar una clave privada usamos el comando que hará que nos pregunte dos veces por terminal si estamos seguros de querer eliminar la clave y después otras 2 de forma gráfica donde tendremos que clickar
+
+gpg --delete-secret-keys "Eman Zouine 2"
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/0976c772-f55c-48a8-a773-1153ecfe4fbd)
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/2c3656c5-36f5-43b4-8beb-8263209d7c39)
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/7eb646a4-b444-4781-8b6a-1e85c6f19567)
+
+Para eliminar las claves públicas usamos el comando que al ser la pública no tendrá tantas confirmaciones ya que no es tan importante
+
+gpg --delete-keys "Eman Zouine 2"
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/86854d09-5f78-4b57-b134-0be1f5e3c9fb)
 
 
 ## Tarea 4: Exportar clave a un servidor público de claves PGP (2 puntos)
@@ -125,9 +138,32 @@ Para distribuir las claves públicas es mucho más habitual utilizar un servidor
 
 ### 1. Genera la clave de revocación de tu clave pública para utilizarla en caso de que haya problemas.
 
+Para generar la clave de revocación usaremos el comando
+
+gpg --gen-revoke F451BAC0AC313D5DAE5F070B24A06BC381398860
+
+Una vez lo ejecutemos nos preguntaran varias cosas, lo primero es la razón de esa revocación de clave, en mi caso como es una practica seleccionaré 0, luego puedes ponerle una descripción, luego te preguntará la contraseña y ya finalmente creara el certificado de revocación
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/0ea5a2ae-25c0-49b8-8e99-aaf6ffc11e3c)
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/ede612fd-b415-4bb3-bafb-972f65df28dc)
+
+
 ### 2. Exporta tu clave pública al servidor pgp.rediris.es
 
+Para exportar una clave pública al servidor usamos el comando (He tenido que usar otro servidor ya que en ese no he podido hacerlo)
+
+gpg --keyserver keys.gnupg.net --send-key F451BAC0AC313D5DAE5F070B24A06BC381398860
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/7e4a223c-55f8-4b48-9545-18de05dd7b4f)
+
+
 ### 3. Borra la clave pública de alguno de tus compañeros de clase e impórtala ahora del servidor público de rediris.
+
+Para importar una clave pública usamos el comando
+
+gpg --keyserver keys.gnupg.net --recv-keys F575397D1F24DBA37B2DB8DED3B0DC17CD5B5F7E
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/6c0709ba-7475-48a9-89a4-3132297941be)
 
 
 ## Tarea 5: Cifrado asimétrico con openssl (3 puntos)
@@ -136,8 +172,45 @@ En esta ocasión vamos a cifrar nuestros ficheros de forma asimétrica utilizand
 
 ### 1. Genera un par de claves (pública y privada).
 
+Para generar el par de claves vamos a usar el algoritmo RSA. Además, vamos a hacer que la clave privada que utilizará el algoritmo AES128. Este par de claves se generará en un único fichero .pem. En este caso, el fichero de salida será key.pem. Por último, especificaremos el tamaño de la clave, que es recomendable que sea de al menos 2048 bits. El comando a ejecutar sería:
+
+sudo openssl genrsa -aes128 -out key.pem 2048
+
+Ademas te preguntará por una passphrase
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/fce40f73-69f3-46d2-a04f-346a24550acc)
+
+
 ### 2. Envía tu clave pública a un compañero.
+
+Para enviar la clave a mi otra máquina antes tendré que generar la clave pública ya que la generada antes es la privada eso lo haremos con el comando donde indicamos el fichero privado y la salida que será el público
+
+sudo openssl rsa -in key.pem -pubout -out key.public.pem
+
+Además te pedirá la passphrase de antes
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/57e067da-aa63-489b-9ba4-93b1c23ac007)
+
 
 ### 3. Utilizando la clave pública cifra un fichero de texto y envíalo a tu compañero.
 
+Me he pasado otra clave privada por scp desde la otra máquina ya que es la que usaré para cifrar un archivo
+
+Luego usamos el comando
+
+openssl pkeyutl -encrypt -in ficherossl.txt -out fichero.enc -inkey clave.publica.pem -pubin
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/1da84d1e-a975-4827-85f3-c2e3da67f70c)
+
+
 ### 4. Tu compañero te ha mandado un fichero cifrado, muestra el proceso para el descifrado.
+
+Para descifrar el fichero enviado por scp usaremos el comando:
+
+sudo openssl pkeyutl -decrypt -in cifrado.enc -out descifrado.txt -inkey key.pem
+
+Donde te preguntara por la contraseña, luego si hacemos una lectura del fichero descifrado podemos ver que es legible
+
+![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/62f54e9f-f2e0-4d63-97f6-3b3129456884)
+
+
