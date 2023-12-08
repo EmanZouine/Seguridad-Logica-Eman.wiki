@@ -74,10 +74,9 @@ gpg --detach-sign documento.pdf
 ![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/4014303a-e635-4bb5-9ced-a615540879ce)
 
 Lo pasamos por scp
+
 ![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/f4a97887-be6e-4656-a8f7-98b55143b77c)
 
-
+Y hacemos un –verify para verificar la firma
 
 ![imagen](https://github.com/EmanZouine/Seguridad-Logica-Eman/assets/117440289/33f58770-ff39-45d4-8c85-01026d2feef9)
-
-Y hacemos un –verify para verificar la firma
